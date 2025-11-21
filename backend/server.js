@@ -1,18 +1,56 @@
 const express = require("express");
 const mongoose = require("mongoose");
-const app = express();
-app.use(express.urlencoded({ extended: true }));
+const cors = require("cors"); // <-- FIX: CORS IMPORT
 
-// Moved the Schema and Model Definition outside of the route handler
-// to prevent the OverwriteModelError, which is a structural necessity.
+const app = express();
+
+// ---------- MIDDLEWARE ----------
+app.use(cors()); // allow React requests
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json()); // allow JSON body parsing
+
+// ---------- DB CONNECTION ----------
 mongoose
   .connect(
     "mongodb+srv://Nithinraonagineni:Nithinrao%402004%40nagineni@card.ise4hsd.mongodb.net/?appName=card"
   )
-  .then(console.log("Database connected"));
+  .then(() => console.log("Database connected"))
+  .catch((err) => console.error("DB Connection Error:", err));
+
+// **********************************************************************
+// USER REGISTRATION SCHEMA
+// **********************************************************************
+const userRegistrationSchema = new mongoose.Schema(
+  {
+    fullname: { type: String, required: true, trim: true },
+    password: { type: String, required: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+    },
+    phoneno: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+    gender: { type: String, required: true, trim: true },
+    dob: { type: String, required: true, trim: true },
+    address: { type: String, required: false, trim: true },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// **********************************************************************
+// USER CARD SCHEMA
+// **********************************************************************
 const userProfileSchema = new mongoose.Schema(
   {
-    // --- Contact Information ---
     fullname: { type: String, required: true, trim: true },
     role: { type: String, required: true, trim: true },
     email: {
@@ -25,10 +63,8 @@ const userProfileSchema = new mongoose.Schema(
     phoneno: { type: String, required: true, trim: true },
     address: { type: String, required: false, trim: true },
 
-    // --- Skills (Recommended Array Structure) ---
-    skills: { type: [String], default: [] }, // Array of Strings
+    skills: { type: [String], default: [] },
 
-    // --- Design/Preference Settings ---
     colour1: { type: String, default: "#000000" },
     colour2: { type: String, default: "#000000" },
     colour3: { type: String, default: "#000000" },
@@ -38,33 +74,104 @@ const userProfileSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
-// Create the Mongoose Model
+
+// ---------- MODELS ----------
+const UserRegistry = mongoose.model("UserRegistry", userRegistrationSchema);
 const UserProfile = mongoose.model("UserProfile", userProfileSchema);
 
-app.post("/user/save", async (req, res) => {
-  console.log(req.body);
-  const newUser = new UserProfile(req.body);
-  // creating a new user block to store user data
+// **********************************************************************
+// USER REGISTRATION
+// **********************************************************************
+app.post("/user/register", async (req, res) => {
+  console.log("REGISTER BODY:", req.body);
+
+  const newRegistry = new UserRegistry(req.body);
+
   try {
-    const saveUser = await newUser.save();
-    console.log("data saved " + saveUser);
-    res.send("Data received");
+    const saved = await newRegistry.save();
+    console.log("User Registered:", saved);
+    res.status(200).send("Successfully registered");
   } catch (error) {
     console.error("Error saving data:", error);
+    res
+      .status(500)
+      .send(
+        "The data you entered is incorrect or already exists. Use different details to register."
+      );
+  }
+});
+
+// **********************************************************************
+// CARD SAVE
+// **********************************************************************
+app.post("/user/save", async (req, res) => {
+  console.log("CARD BODY:", req.body);
+
+  const newUser = new UserProfile(req.body);
+
+  try {
+    const saved = await newUser.save();
+    console.log("Card Saved:", saved);
+    res.send("Data received");
+  } catch (error) {
+    console.error("Error saving card:", error);
     res.status(500).send("Error saving data.");
   }
 });
-app.get("/", (req, res) => {
-  mongoose
-    .connect(
-      "mongodb+srv://Nithinraonagineni:Nithinrao%402004%40nagineni@card.ise4hsd.mongodb.net/?appName=card"
-    )
-    .then(() => console.log("connected to database"))
-    .catch((err) => console.error("Connection failed:", err));
 
-  res.send("this is from server");
+// **********************************************************************
+// LOGIN ROUTE - React fetch() POST /user/login
+// **********************************************************************
+app.post("/user/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    console.log("LOGIN BODY:", req.body);
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Username and password are required",
+      });
+    }
+
+    const user = await UserRegistry.findOne({ email: email.trim() });
+
+    if (!user) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid username or password" });
+    }
+
+    if (user.password !== password) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid username or password" });
+    }
+
+    // SUCCESS
+    return res.json({
+      success: true,
+      message: "Login successful! You are permitted to access.",
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error during login.",
+    });
+  }
 });
 
+// **********************************************************************
+// ROOT ROUTE
+// **********************************************************************
+app.get("/", (req, res) => {
+  res.send("Server is running");
+});
+
+// **********************************************************************
+// START SERVER
+// **********************************************************************
 app.listen(5000, () => {
-  console.log("this is running  on 'http://localhost:5000'");
+  console.log("Server running at http://localhost:5000");
 });

@@ -6,8 +6,8 @@ function Card() {
     colour2: "white",
     colour3: "black",
     radius: "0",
-    fontsizeUpdated: "18px",
   });
+
   let [data, setData] = useState({
     fullname: "John Doe",
     role: "software engineer",
@@ -19,10 +19,11 @@ function Card() {
     skill3: "mangodb",
     skill4: "express.js",
   });
+
   function handleChange(event) {
     let name = event.target.name;
     let value = event.target.value;
-    console.log(name + value);
+
     setData((prev) => {
       return {
         ...prev,
@@ -30,9 +31,11 @@ function Card() {
       };
     });
   }
+
   function handleCustomize(event) {
     let name = event.target.name;
     let value = event.target.value;
+
     setCustomize((prev) => {
       return {
         ...prev,
@@ -40,6 +43,7 @@ function Card() {
       };
     });
   }
+
   return (
     <div id="hero">
       <div id="forminput">
@@ -51,7 +55,7 @@ function Card() {
             placeholder="enter your full name"
             value={data.fullname}
             onChange={handleChange}
-          ></input>
+          />
           <input
             type="text"
             name="role"
@@ -59,7 +63,7 @@ function Card() {
             placeholder="enter your role"
             value={data.role}
             onChange={handleChange}
-          ></input>
+          />
           <input
             type="text"
             name="email"
@@ -67,7 +71,7 @@ function Card() {
             placeholder="enter your email address"
             value={data.email}
             onChange={handleChange}
-          ></input>
+          />
           <input
             type="text"
             name="phoneno"
@@ -75,7 +79,7 @@ function Card() {
             placeholder="enter your mobile no"
             value={data.phoneno}
             onChange={handleChange}
-          ></input>
+          />
           <input
             type="text"
             name="address"
@@ -83,7 +87,7 @@ function Card() {
             placeholder="enter your address"
             value={data.address}
             onChange={handleChange}
-          ></input>
+          />
           <input
             type="text"
             name="skill1"
@@ -91,7 +95,7 @@ function Card() {
             placeholder="skill1"
             value={data.skill1}
             onChange={handleChange}
-          ></input>
+          />
           <input
             type="text"
             name="skill2"
@@ -99,7 +103,7 @@ function Card() {
             placeholder="skill2"
             value={data.skill2}
             onChange={handleChange}
-          ></input>
+          />
           <input
             type="text"
             name="skill3"
@@ -107,7 +111,7 @@ function Card() {
             placeholder="skill3"
             value={data.skill3}
             onChange={handleChange}
-          ></input>
+          />
           <input
             type="text"
             name="skill4"
@@ -115,28 +119,28 @@ function Card() {
             placeholder="skill4"
             value={data.skill4}
             onChange={handleChange}
-          ></input>
+          />
           <input
             type="color"
             name="colour1"
             id="colour1"
             value={customize.colour1}
             onChange={handleCustomize}
-          ></input>
+          />
           <input
             type="color"
             name="colour2"
             id="colour2"
             value={customize.colour2}
             onChange={handleCustomize}
-          ></input>
+          />
           <input
             type="color"
             name="colour3"
             id="colour3"
             value={customize.colour3}
             onChange={handleCustomize}
-          ></input>
+          />
           <input
             type="range"
             min={0}
@@ -144,20 +148,13 @@ function Card() {
             onChange={handleCustomize}
             name="radius"
             value={customize.radius}
-          ></input>
-          <input
-            type="number"
-            id="fontsize"
-            name="fontsize"
-            placeholder="select font size"
-            value={customize.fontsizeUpdated}
-            onChange={handleCustomize}
-          ></input>
-          <button type="submit" id="submit">
+          />
+          <button type="submit" id="submit" className="submit">
             save
           </button>
         </form>
       </div>
+
       {/* card from here */}
       <div id="result">
         <div
@@ -165,12 +162,11 @@ function Card() {
           style={{
             color: customize.colour3,
             borderRadius: customize.radius + "px",
-            background: `linear-gradient(${customize.colour1},${customize.colour2})`,
-            fontSize: customize.fontsizeUpdated,
+            background: `linear-gradient(135deg, ${customize.colour1}, ${customize.colour2})`,
           }}
         >
           <div id="basicdetails">
-            <h1>{data.fullname}</h1>
+            <h1 id="nameofcandiate">{data.fullname}</h1>
             <p>{data.role}</p>
             <hr />
           </div>
@@ -184,7 +180,6 @@ function Card() {
               <div id="buttons">
                 <button id="b">{data.skill1}</button>
                 <button id="b">{data.skill2}</button>
-                <br />
                 <button id="b">{data.skill3}</button>
                 <button id="b">{data.skill4}</button>
               </div>
@@ -195,11 +190,5 @@ function Card() {
     </div>
   );
 }
+
 export default Card;
-// gradient
-// text color
-// border radius
-// text alignment
-// font-size
-// border-top
-// buttton styling
